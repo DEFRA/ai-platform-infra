@@ -61,7 +61,7 @@
       var azpacr = jwt.Claims.GetValueOrDefault("azpacr", "");
       if (azpacr == "" || azpacr == "0") { return true; }
       if (jwt.Claims.GetValueOrDefault("idtyp", "") != "app") {
-        var path = context.Api.Path;
+        var path = context.Api.Path.Trim('/');
         if (path == "" || !"${delegated_paths}".Split(',').Contains(path)) { return true; }
       }
       return false;
