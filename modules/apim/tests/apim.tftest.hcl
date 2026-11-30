@@ -48,7 +48,7 @@ run "global_layer_authenticates_by_path_tier" {
   # platform's list, never from a variable a lower policy sets.
   assert {
     condition = (
-      strcontains(azurerm_api_management_policy.global.xml_content, "<set-variable name=\"aipTier\" value=\"@(\"research\".Split(',').Contains(context.Api.Path) ? \"key\" : \"oauth\")\" />") &&
+      strcontains(azurerm_api_management_policy.global.xml_content, "<set-variable name=\"aipTier\" value=\"@(\"research\".Split(',').Contains(context.Api.Path.Trim('/')) ? \"key\" : \"oauth\")\" />") &&
       strcontains(azurerm_api_management_policy.global.xml_content, "<when condition=\"@((string)context.Variables[\"aipTier\"] == \"key\")\">") &&
       strcontains(azurerm_api_management_policy.global.xml_content, "<include-fragment fragment-id=\"aip-key-guard\" />") &&
       strcontains(azurerm_api_management_policy.global.xml_content, "<include-fragment fragment-id=\"aip-authorise\" />")
@@ -349,6 +349,21 @@ run "shared_fragments" {
   }
 }
 
+run "api_path_is_compared_without_slashes" {
+  command = plan
+
+  # context.Api.Path may carry a leading slash at runtime; an untrimmed compare would
+  # send the Research API down the token path and refuse every key with a bearer challenge.
+  assert {
+    condition = (
+      strcontains(azurerm_api_management_policy.global.xml_content, "Contains(context.Api.Path.Trim('/'))") &&
+      strcontains(azurerm_api_management_policy_fragment.authorise.value, "var path = context.Api.Path.Trim('/');") &&
+      !strcontains(azurerm_api_management_policy.global.xml_content, "Contains(context.Api.Path)")
+    )
+    error_message = "the tier and the delegated-path checks compare the API path with slashes trimmed"
+  }
+}
+
 run "key_tier_and_delegated_paths_are_configurable" {
   command = plan
 
@@ -358,7 +373,7 @@ run "key_tier_and_delegated_paths_are_configurable" {
   }
 
   assert {
-    condition     = strcontains(azurerm_api_management_policy.global.xml_content, "\"research,bulk-research\".Split(',').Contains(context.Api.Path)")
+    condition     = strcontains(azurerm_api_management_policy.global.xml_content, "\"research,bulk-research\".Split(',').Contains(context.Api.Path.Trim('/'))")
     error_message = "every key-tier path is on the list the global policy checks"
   }
 

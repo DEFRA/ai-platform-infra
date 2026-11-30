@@ -10,7 +10,7 @@
       aip-authorise (G3 to G6) follows. The shared request steps refuse to route a call
       without aipAuthenticated, so a team policy that lost its <base /> routes nothing.
     -->
-    <set-variable name="aipTier" value="@("${key_tier_paths}".Split(',').Contains(context.Api.Path) ? "key" : "oauth")" />
+    <set-variable name="aipTier" value="@("${key_tier_paths}".Split(',').Contains(context.Api.Path.Trim('/')) ? "key" : "oauth")" />
     <choose>
       <when condition="@((string)context.Variables["aipTier"] == "key")">
         <include-fragment fragment-id="${key_guard_fragment}" />
