@@ -93,6 +93,25 @@ resource "azapi_resource" "diagnostic" {
   }
 }
 
+# Token usage per request reaches ApiManagementGatewayLlmLog, the table the billing record
+# and the Portal's usage pages read, only when this diagnostic turns LLM logging on. No
+# prompt or completion is captured (that needs a DPIA, design G #audit-capture).
+# azapi_update_resource because Azure's own `azuremonitor` diagnostic already exists.
+resource "azapi_update_resource" "llm_logging" {
+  type      = "Microsoft.ApiManagement/service/diagnostics@2024-06-01-preview"
+  name      = "azuremonitor"
+  parent_id = azurerm_api_management.this.id
+
+  body = {
+    properties = {
+      loggerId = "${azurerm_api_management.this.id}/loggers/azuremonitor"
+      largeLanguageModel = {
+        logs = "enabled"
+      }
+    }
+  }
+}
+
 resource "azurerm_api_management_named_value" "tenant_id" {
   name                = var.names.tenant_id
   display_name        = var.names.tenant_id

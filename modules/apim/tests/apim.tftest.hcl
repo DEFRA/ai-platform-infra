@@ -349,6 +349,24 @@ run "shared_fragments" {
   }
 }
 
+run "llm_logging_records_tokens_and_no_messages" {
+  command = plan
+
+  assert {
+    condition = (
+      azapi_update_resource.llm_logging.name == "azuremonitor" &&
+      endswith(azapi_update_resource.llm_logging.type, "service/diagnostics@2024-06-01-preview") &&
+      azapi_update_resource.llm_logging.body.properties.largeLanguageModel.logs == "enabled"
+    )
+    error_message = "the azuremonitor diagnostic turns LLM logging on so tokens reach ApiManagementGatewayLlmLog"
+  }
+
+  assert {
+    condition     = !contains(keys(azapi_update_resource.llm_logging.body.properties.largeLanguageModel), "requests") && !contains(keys(azapi_update_resource.llm_logging.body.properties.largeLanguageModel), "responses")
+    error_message = "no prompt or completion capture is configured: that needs a DPIA"
+  }
+}
+
 run "api_path_is_compared_without_slashes" {
   command = plan
 
