@@ -349,7 +349,7 @@ run "shared_fragments" {
   }
 }
 
-run "llm_logging_records_tokens_and_no_messages" {
+run "llm_logging_records_tokens_prompts_and_completions" {
   command = plan
 
   assert {
@@ -362,8 +362,11 @@ run "llm_logging_records_tokens_and_no_messages" {
   }
 
   assert {
-    condition     = !contains(keys(azapi_update_resource.llm_logging.body.properties.largeLanguageModel), "requests") && !contains(keys(azapi_update_resource.llm_logging.body.properties.largeLanguageModel), "responses")
-    error_message = "no prompt or completion capture is configured: that needs a DPIA"
+    condition = (
+      azapi_update_resource.llm_logging.body.properties.largeLanguageModel.requests.maxSizeInBytes == 32768 &&
+      azapi_update_resource.llm_logging.body.properties.largeLanguageModel.responses.maxSizeInBytes == 32768
+    )
+    error_message = "prompts and completions are captured, up to 32 KB each"
   }
 }
 
