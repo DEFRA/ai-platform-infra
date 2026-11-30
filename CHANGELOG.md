@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.0](https://github.com/DEFRA/ai-platform-infra/compare/v0.14.0...v0.15.0) (2026-11-30)
+
+
+### Features
+
+* log the workspace's own audit trail and keep the gateway billing record longer ([#75](https://github.com/DEFRA/ai-platform-infra/issues/75)) ([7982e11](https://github.com/DEFRA/ai-platform-infra/commit/7982e1156b0c62f88ef45c39fcda7ceff3872889))
+
 ## [0.14.0](https://github.com/DEFRA/ai-platform-infra/compare/v0.13.2...v0.14.0) (2026-11-19)
 
 
