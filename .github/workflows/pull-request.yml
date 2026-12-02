@@ -8,7 +8,7 @@ permissions: {}
 
 jobs:
   infra-checks:
-    uses: DEFRA/ai-platform-workflows/.github/workflows/infra-checks.yml@v1
+    uses: DEFRA/ai-platform-workflows/.github/workflows/infra-checks.yml@v2
     permissions:
       contents: read
       security-events: write
