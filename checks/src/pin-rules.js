@@ -10,7 +10,7 @@ function problem(file, message) {
 /**
  * Validates one platform pin: path, serialisation, schema, the registry's
  * ref kinds, that a tag resolves to the pinned SHA, and that the ledger
- * stays linear through previousRelease.
+ * stays linear through previousRelease and, from schema 2, previousSettings.
  *
  * @param {object} input - The pin and its context.
  * @param {string} input.path - Repository-relative path.
@@ -83,9 +83,37 @@ function checkPin(input) {
         problem(path, `previousRelease must be ${expectedPrevious ?? 'null'}`)
       )
     }
+
+    problems.push(...checkSettingsLedger(path, pin, previous))
   }
 
   return problems
+}
+
+/**
+ * The previousSettings ledger beside previousRelease: a schema 2 pin names
+ * the settings of the schema 2 pin it replaces, and null over a schema 1
+ * pin or none; a schema 1 pin never replaces a schema 2 pin.
+ *
+ * @param {string} path - Pin path.
+ * @param {object} pin - The new pin, schema-valid.
+ * @param {object | null} previous - The pin it replaces, or null.
+ * @returns {Array<{file: string, message: string}>} Problems.
+ */
+function checkSettingsLedger(path, pin, previous) {
+  const previousIsSchema2 = previous?.schemaVersion === 2
+
+  if (pin.schemaVersion !== 2) {
+    return previousIsSchema2
+      ? [problem(path, 'a schema 1 pin cannot replace a schema 2 pin')]
+      : []
+  }
+
+  const expected = previousIsSchema2 ? previous.settings : null
+
+  return pin.previousSettings === expected
+    ? []
+    : [problem(path, `previousSettings must be ${expected ?? 'null'}`)]
 }
 
 export { checkPin }
