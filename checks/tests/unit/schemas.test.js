@@ -9,12 +9,13 @@ import {
   INFRA_DIR,
   alphaTeam,
   betaTeam,
-  OTHER_SETTINGS_SHA,
+  OTHER_SETTINGS_TAG,
   pin,
   pinSchema2,
   registryEntry,
   researchTeam,
-  SETTINGS_SHA
+  SETTINGS_SHA,
+  SETTINGS_TAG
 } from '../fixtures/gitops-files.js'
 
 const validators = loadValidators(INFRA_DIR)
@@ -170,15 +171,23 @@ describe('loadValidators', () => {
   })
 
   describe('a schema 2 pin', () => {
-    const SHA_MESSAGE = expect.stringContaining('must match pattern')
+    const PATTERN_MESSAGE = expect.stringContaining('must match pattern')
 
-    test('accepts the settings commit it applies at', () => {
+    test('accepts the settings release it applies at and the commit of its tag', () => {
       expect(validators.pin(pinSchema2())).toEqual([])
     })
 
-    test('accepts the settings it replaces', () => {
+    test('accepts the settings release it replaces', () => {
       expect(
-        validators.pin(pinSchema2({ previousSettings: OTHER_SETTINGS_SHA }))
+        validators.pin(pinSchema2({ previousSettings: OTHER_SETTINGS_TAG }))
+      ).toEqual([])
+    })
+
+    test('accepts a settings tag with several digits in each part', () => {
+      expect(
+        validators.pin(
+          pinSchema2({ settings: 'v10.20.30', previousSettings: 'v0.0.0' })
+        )
       ).toEqual([])
     })
 
@@ -186,19 +195,25 @@ describe('loadValidators', () => {
       expect(validators.pin(pinSchema2({ release: 'v1.2.3' }))).toEqual([])
     })
 
-    test.each(['settings', 'previousSettings'])('requires %s', (field) => {
-      const { [field]: removed, ...document } = pinSchema2()
+    test.each(['settings', 'settingsSha', 'previousSettings'])(
+      'requires %s',
+      (field) => {
+        const { [field]: removed, ...document } = pinSchema2()
 
-      expect(validators.pin(document)).toContain(
-        `/ must have required property '${field}'`
-      )
-    })
+        expect(validators.pin(document)).toContain(
+          `/ must have required property '${field}'`
+        )
+      }
+    )
 
     test.each([
-      ['uppercase', SETTINGS_SHA.toUpperCase()],
-      ['39 characters', 'a'.repeat(39)],
-      ['41 characters', 'a'.repeat(41)],
-      ['a tag', 'v1.2.3'],
+      ['a commit SHA', SETTINGS_SHA],
+      ['without the v', '1.2.3'],
+      ['two parts', 'v1.2'],
+      ['a leading zero', 'v01.2.3'],
+      ['a pre-release', 'v1.2.3-rc.1'],
+      ['uppercase V', 'V1.2.3'],
+      ['empty', ''],
       ['null', null]
     ])('refuses settings that are %s', (_name, settings) => {
       expect(validators.pin(pinSchema2({ settings }))).not.toEqual([])
@@ -207,10 +222,28 @@ describe('loadValidators', () => {
     test.each([
       ['uppercase', SETTINGS_SHA.toUpperCase()],
       ['39 characters', 'a'.repeat(39)],
+      ['41 characters', 'a'.repeat(41)],
+      ['a tag', SETTINGS_TAG],
+      ['empty', ''],
+      ['null', null]
+    ])('refuses a settingsSha that is %s', (_name, settingsSha) => {
+      expect(validators.pin(pinSchema2({ settingsSha }))).not.toEqual([])
+    })
+
+    test('reports a settings tag that is a commit SHA by its pattern', () => {
+      expect(
+        validators.pin(pinSchema2({ settings: SETTINGS_SHA }))
+      ).toContainEqual(expect.stringContaining('/settings must match pattern'))
+    })
+
+    test.each([
+      ['a commit SHA', SETTINGS_SHA],
+      ['without the v', '1.2.3'],
+      ['a pre-release', 'v1.2.3-rc.1'],
       ['empty', '']
     ])('refuses previousSettings that are %s', (_name, previousSettings) => {
       expect(validators.pin(pinSchema2({ previousSettings }))).toContainEqual(
-        SHA_MESSAGE
+        PATTERN_MESSAGE
       )
     })
 
@@ -240,8 +273,25 @@ describe('loadValidators', () => {
       expect(validators.pin(pin({ release: sha, sha }))).toEqual([])
     })
 
-    test.each(['settings', 'previousSettings'])('refuses %s', (field) => {
-      expect(validators.pin(pin({ [field]: SETTINGS_SHA }))).not.toEqual([])
+    test.each([
+      ['settings', SETTINGS_TAG],
+      ['settingsSha', SETTINGS_SHA],
+      ['previousSettings', null],
+      ['previousSettings', SETTINGS_TAG]
+    ])('refuses %s', (field, value) => {
+      expect(validators.pin(pin({ [field]: value }))).not.toEqual([])
+    })
+
+    test('refuses all three settings fields together', () => {
+      expect(
+        validators.pin(
+          pin({
+            settings: SETTINGS_TAG,
+            settingsSha: SETTINGS_SHA,
+            previousSettings: null
+          })
+        )
+      ).not.toEqual([])
     })
   })
 

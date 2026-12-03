@@ -21,12 +21,14 @@ import {
   alphaTeam,
   betaTeam,
   OTHER_SETTINGS_SHA,
+  OTHER_SETTINGS_TAG,
   pin,
   pinSchema2,
   registryEntry,
   researchTeam,
   serialise,
   SETTINGS_SHA,
+  SETTINGS_TAG,
   teamPath
 } from '../fixtures/gitops-files.js'
 import { createRepository } from '../helpers/repository.js'
@@ -431,8 +433,9 @@ describe('validatePinsChange', () => {
     const before = repository.commit('chore: pin')
     const document = pinSchema2({
       previousRelease: 'v0.4.0',
-      settings: OTHER_SETTINGS_SHA,
-      previousSettings: OTHER_SETTINGS_SHA,
+      settings: OTHER_SETTINGS_TAG,
+      settingsSha: OTHER_SETTINGS_SHA,
+      previousSettings: OTHER_SETTINGS_TAG,
       operationId: 'rel-v0-4-0-0000000002'
     })
     repository.write('environments/infradev/platform.json', serialise(document))
@@ -450,7 +453,39 @@ describe('validatePinsChange', () => {
           operationId: document.operationId
         })
       )
-    ).toEqual([`previousSettings must be ${SETTINGS_SHA}`])
+    ).toEqual([`previousSettings must be ${SETTINGS_TAG}`])
+  })
+
+  test('refuses a staged schema 2 pin that changes settingsSha under the same settings', () => {
+    repository.write(
+      'environments/infradev/platform.json',
+      serialise(pinSchema2())
+    )
+    const before = repository.commit('chore: pin')
+    const document = pinSchema2({
+      previousRelease: 'v0.4.0',
+      previousSettings: SETTINGS_TAG,
+      settingsSha: OTHER_SETTINGS_SHA,
+      operationId: 'rel-v0-4-0-0000000002'
+    })
+    repository.write('environments/infradev/platform.json', serialise(document))
+    const head = repository.commit('chore: pin moved commit')
+
+    expect(
+      messages(
+        validatePinsChange({
+          repoDir: repository.dir,
+          base: before,
+          head,
+          context,
+          author: WRITER,
+          resolveTag,
+          operationId: document.operationId
+        })
+      )
+    ).toEqual([
+      `settingsSha must be ${SETTINGS_SHA} while settings stays ${SETTINGS_TAG}`
+    ])
   })
 
   test('refuses a staged schema 1 pin over a schema 2 pin', () => {

@@ -389,7 +389,12 @@ describe('the event schema', () => {
       }
     )
 
-    test.each(['settings-not-on-main', 'release-before-settings-pin'])(
+    test.each([
+      'settings-not-found',
+      'settings-sha-mismatch',
+      'settings-not-on-main',
+      'release-before-settings-pin'
+    ])(
       'a checks-failed %s, the refusals of a schema 2 pin, is valid and not retryable',
       (code) => {
         const event = (retryable) =>
@@ -853,6 +858,8 @@ describe('the command schema', () => {
       expect(validators.command(command)).toEqual([])
       expect(isCanonical(command.document)).toBe(true)
       expect(document.schemaVersion).toBe(2)
+      expect(document.settings).toMatch(/^v\d+\.\d+\.\d+$/)
+      expect(document.settingsSha).toMatch(/^[0-9a-f]{40}$/)
       expect(pinValidators.pin(document)).toEqual([])
     })
 

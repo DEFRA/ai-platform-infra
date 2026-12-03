@@ -116,12 +116,15 @@ Rules beyond the schema, enforced by `validate`:
 to `sha` in `ai-platform-infra`. `previousRelease` equals the release it replaces, so
 `git log environments/{env}/platform.json` is a linear ledger. Pins are replaced, never deleted.
 
-Schema 2 adds `settings`, the commit of `ai-platform-environments` on `main` whose parameters (and registry `cdp` and
-`entra` values) the environment is applied at, and `previousSettings`, the `settings` of the schema 2 pin it replaces
-(null over a schema 1 pin or none). Both are required, `release` is a tag only, and schema 1 may carry neither. A schema 1
-pin never replaces a schema 2 pin. The checks enforce the ledger; `submit` also refuses a `settings` that is not on `main`
-(`settings-not-on-main`) and a `release` whose own schema does not accept schema 2 (`release-before-settings-pin`).
-Schema 1 stays valid beside schema 2 (expand); a later release refuses it (contract).
+Schema 2 adds `settings`, the release tag (`vX.Y.Z`) of `ai-platform-environments` whose parameters (and registry `cdp`
+and `entra` values) the environment is applied at; `settingsSha`, the commit that tag pointed at when the pin was
+written, which applies and validation read (never the tag); and `previousSettings`, the `settings` tag of the schema 2
+pin it replaces (null over a schema 1 pin or none). All three are required, `release` is a tag only, and schema 1 may
+carry none of them. A schema 1 pin never replaces a schema 2 pin, and a pin that keeps the replaced pin's `settings`
+keeps its `settingsSha`. The checks enforce the ledger; `submit` also refuses a `settings` tag with no ref
+(`settings-not-found`), a tag that resolves to a commit other than `settingsSha` (`settings-sha-mismatch`), a
+`settingsSha` that is not on `main` (`settings-not-on-main`) and a `release` whose own schema does not accept schema 2
+(`release-before-settings-pin`). Schema 1 stays valid beside schema 2 (expand); a later release refuses it (contract).
 
 ## Submit
 

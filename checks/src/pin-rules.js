@@ -10,7 +10,8 @@ function problem(file, message) {
 /**
  * Validates one platform pin: path, serialisation, schema, the registry's
  * ref kinds, that a tag resolves to the pinned SHA, and that the ledger
- * stays linear through previousRelease and, from schema 2, previousSettings.
+ * stays linear through previousRelease and, from schema 2, previousSettings
+ * and the settingsSha of an unchanged settings tag.
  *
  * @param {object} input - The pin and its context.
  * @param {string} input.path - Repository-relative path.
@@ -91,9 +92,11 @@ function checkPin(input) {
 }
 
 /**
- * The previousSettings ledger beside previousRelease: a schema 2 pin names
- * the settings of the schema 2 pin it replaces, and null over a schema 1
- * pin or none; a schema 1 pin never replaces a schema 2 pin.
+ * The settings ledger beside previousRelease: a schema 2 pin names the
+ * settings tag of the schema 2 pin it replaces in previousSettings, and null
+ * over a schema 1 pin or none; a pin that keeps the replaced pin's settings
+ * tag keeps its settingsSha too, so a moved tag cannot change what is
+ * deployed; a schema 1 pin never replaces a schema 2 pin.
  *
  * @param {string} path - Pin path.
  * @param {object} pin - The new pin, schema-valid.
@@ -110,10 +113,26 @@ function checkSettingsLedger(path, pin, previous) {
   }
 
   const expected = previousIsSchema2 ? previous.settings : null
+  const problems = []
 
-  return pin.previousSettings === expected
-    ? []
-    : [problem(path, `previousSettings must be ${expected ?? 'null'}`)]
+  if (pin.previousSettings !== expected) {
+    problems.push(
+      problem(path, `previousSettings must be ${expected ?? 'null'}`)
+    )
+  }
+
+  const keepsSettings = previousIsSchema2 && pin.settings === previous.settings
+
+  if (keepsSettings && pin.settingsSha !== previous.settingsSha) {
+    problems.push(
+      problem(
+        path,
+        `settingsSha must be ${previous.settingsSha} while settings stays ${pin.settings}`
+      )
+    )
+  }
+
+  return problems
 }
 
 export { checkPin }
