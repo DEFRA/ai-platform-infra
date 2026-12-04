@@ -17,14 +17,37 @@
   ],
   "properties": {
     "$schema": { "type": "string" },
-    "schemaVersion": { "const": 1 },
+    "schemaVersion": {
+      "description": "1 until settings were pinned; 2 adds settings, settingsSha and previousSettings. Schema 1 is accepted beside schema 2 (expand); a later release refuses it (contract).",
+      "enum": [1, 2]
+    },
     "environment": { "type": "string", "pattern": "^[a-z][a-z0-9]{1,15}$" },
     "release": {
-      "description": "A release tag vX.Y.Z, or the commit SHA itself where the registry entry allows sha refs.",
+      "description": "A release tag vX.Y.Z, or the commit SHA itself where the registry entry allows sha refs. Schema 2 allows tags only.",
       "type": "string",
       "pattern": "^(v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)|[0-9a-f]{40})$"
     },
     "sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+    "settings": {
+      "description": "Schema 2 only: the release tag vX.Y.Z of ai-platform-environments whose parameters, global.tfvars.json and registry cdp and entra values the environment is applied at. The tag names the release; settingsSha is what is read.",
+      "type": "string",
+      "pattern": "^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "settingsSha": {
+      "description": "Schema 2 only: the commit of ai-platform-environments that the settings tag pointed at when the pin was written. Applies and validation read this commit, never the tag.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "previousSettings": {
+      "description": "Schema 2 only: the settings tag of the pin this one replaces; null when that pin is schema 1 or there is none.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "string",
+          "pattern": "^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+        }
+      ]
+    },
     "previousRelease": {
       "description": "The release this pin replaces; null for the first pin of an environment.",
       "oneOf": [
@@ -45,5 +68,25 @@
       "pattern": "^[a-z0-9][a-z0-9-]{7,63}$"
     },
     "requestedAt": { "type": "string", "format": "date-time" }
+  },
+  "if": {
+    "required": ["schemaVersion"],
+    "properties": { "schemaVersion": { "const": 2 } }
+  },
+  "then": {
+    "required": ["settings", "settingsSha", "previousSettings"],
+    "properties": {
+      "release": {
+        "type": "string",
+        "pattern": "^v(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+      }
+    }
+  },
+  "else": {
+    "properties": {
+      "settings": false,
+      "settingsSha": false,
+      "previousSettings": false
+    }
   }
 }
