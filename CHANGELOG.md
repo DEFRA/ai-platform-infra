@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.2](https://github.com/DEFRA/ai-platform-infra/compare/v0.15.1...v0.15.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* bump azure/azapi from 2.13.0 to 2.14.0 in /platform ([#72](https://github.com/DEFRA/ai-platform-infra/issues/72)) ([5f2018d](https://github.com/DEFRA/ai-platform-infra/commit/5f2018d82845fec4b4da15d4201bd87047e84520))
+
 ## [0.15.1](https://github.com/DEFRA/ai-platform-infra/compare/v0.15.0...v0.15.1) (2026-12-07)
 
 
