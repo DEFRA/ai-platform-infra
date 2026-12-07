@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/DEFRA/ai-platform-infra/compare/v0.15.4...v0.16.0) (2026-12-07)
+
+
+### Features
+
+* add pin schema 2 that names the settings commit (T6, T7) ([#83](https://github.com/DEFRA/ai-platform-infra/issues/83)) ([1a42921](https://github.com/DEFRA/ai-platform-infra/commit/1a42921d72994ada9391ebba672d3ea0f06fc8ee))
+
 ## [0.15.4](https://github.com/DEFRA/ai-platform-infra/compare/v0.15.3...v0.15.4) (2026-12-07)
 
 
