@@ -66,6 +66,30 @@ function pin(overrides = {}) {
   }
 }
 
+const SETTINGS_TAG = 'v0.1.0'
+const OTHER_SETTINGS_TAG = 'v0.2.0'
+const SETTINGS_SHA = 'a'.repeat(40)
+const OTHER_SETTINGS_SHA = 'b'.repeat(40)
+
+/**
+ * The infradev pin as schema 2: the schema 1 example with the release of
+ * ai-platform-environments it is applied at (`settings`, a tag), that tag's
+ * commit (`settingsSha`) and the settings tag it replaces (`previousSettings`,
+ * null when it replaces a schema 1 pin).
+ *
+ * @param {object} [overrides] - Fields to replace.
+ * @returns {object} A new schema 2 pin document.
+ */
+function pinSchema2(overrides = {}) {
+  return pin({
+    schemaVersion: 2,
+    settings: SETTINGS_TAG,
+    settingsSha: SETTINGS_SHA,
+    previousSettings: null,
+    ...overrides
+  })
+}
+
 /**
  * The infradev registry entry from examples/.
  *
@@ -117,8 +141,13 @@ export {
   INFRA_DIR,
   alphaTeam,
   betaTeam,
+  OTHER_SETTINGS_SHA,
+  OTHER_SETTINGS_TAG,
   pin,
+  pinSchema2,
   registryEntry,
   researchTeam,
+  SETTINGS_SHA,
+  SETTINGS_TAG,
   teamPath
 }

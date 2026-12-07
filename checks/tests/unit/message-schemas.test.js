@@ -1,12 +1,14 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-import { loadMessageValidators } from '../../src/schemas.js'
+import { isCanonical } from '../../src/canonical-json.js'
+import { loadMessageValidators, loadValidators } from '../../src/schemas.js'
 import { INFRA_DIR } from '../fixtures/gitops-files.js'
 
 const MESSAGES_DIR = join(INFRA_DIR, 'schemas', 'messages')
 const EXAMPLES_DIR = join(MESSAGES_DIR, 'examples')
 const validators = loadMessageValidators(INFRA_DIR)
+const pinValidators = { pin: loadValidators(INFRA_DIR).pin }
 
 const STATUSES = [
   'requested',
@@ -384,6 +386,24 @@ describe('the event schema', () => {
 
         expect(validators.event(event(true))).toEqual([])
         expectRejected('event', event(false))
+      }
+    )
+
+    test.each([
+      'settings-not-found',
+      'settings-sha-mismatch',
+      'settings-not-on-main',
+      'release-before-settings-pin'
+    ])(
+      'a checks-failed %s, the refusals of a schema 2 pin, is valid and not retryable',
+      (code) => {
+        const event = (retryable) =>
+          example('event-checks-failed', {
+            failureReason: failureReason(code, retryable)
+          })
+
+        expect(validators.event(event(false))).toEqual([])
+        expectRejected('event', event(true))
       }
     )
 
@@ -829,6 +849,18 @@ describe('the command schema', () => {
 
       expect(pin.expectedBase).toBeNull()
       expect(validators.command(pin)).toEqual([])
+    })
+
+    test('a schema 2 pin travels as its canonical document, which the pin schema accepts', () => {
+      const command = example('command-submit-write-pin-schema-2')
+      const document = JSON.parse(command.document)
+
+      expect(validators.command(command)).toEqual([])
+      expect(isCanonical(command.document)).toBe(true)
+      expect(document.schemaVersion).toBe(2)
+      expect(document.settings).toMatch(/^v\d+\.\d+\.\d+$/)
+      expect(document.settingsSha).toMatch(/^[0-9a-f]{40}$/)
+      expect(pinValidators.pin(document)).toEqual([])
     })
 
     test('refuses a team that is no slug', () => {
