@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.4](https://github.com/DEFRA/ai-platform-infra/compare/v0.15.3...v0.15.4) (2026-12-07)
+
+
+### Bug Fixes
+
+* bump hashicorp/azurerm from 5.13.0 to 5.15.0 in /bootstrap ([#80](https://github.com/DEFRA/ai-platform-infra/issues/80)) ([560c22e](https://github.com/DEFRA/ai-platform-infra/commit/560c22ef3a83a6a696e752932221f933978983d0))
+
 ## [0.15.3](https://github.com/DEFRA/ai-platform-infra/compare/v0.15.2...v0.15.3) (2026-12-07)
 
 
