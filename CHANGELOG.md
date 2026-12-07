@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.15.3](https://github.com/DEFRA/ai-platform-infra/compare/v0.15.2...v0.15.3) (2026-12-07)
+
+
+### Bug Fixes
+
+* bump hashicorp/azurerm from 5.13.0 to 5.15.0 in /platform ([#81](https://github.com/DEFRA/ai-platform-infra/issues/81)) ([60de0fb](https://github.com/DEFRA/ai-platform-infra/commit/60de0fba14201e44ea374fd8f4020306ddeb2f50))
+* bump hashicorp/azurerm from 5.13.0 to 5.15.0 in /tenants ([#82](https://github.com/DEFRA/ai-platform-infra/issues/82)) ([046f835](https://github.com/DEFRA/ai-platform-infra/commit/046f8354eff97fcec7d5cf1473aa22b75ce97d5f))
+
 ## [0.15.2](https://github.com/DEFRA/ai-platform-infra/compare/v0.15.1...v0.15.2) (2026-12-07)
 
 
