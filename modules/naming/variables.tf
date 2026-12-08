@@ -1,5 +1,5 @@
 variable "environment" {
-  description = "Logical environment name, the registry entry (for example infradev)."
+  description = "Logical environment name, the ai-platform-environments registry entry (for example infradev)."
   type        = string
 
   validation {
