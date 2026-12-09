@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.1](https://github.com/DEFRA/ai-platform-infra/compare/v0.16.0...v0.16.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* clarify the naming module environment variable description ([#90](https://github.com/DEFRA/ai-platform-infra/issues/90)) ([01a4a11](https://github.com/DEFRA/ai-platform-infra/commit/01a4a11ffcaa42a72f4f93f0b28f0e7abfd3058f))
+
 ## [0.16.0](https://github.com/DEFRA/ai-platform-infra/compare/v0.15.4...v0.16.0) (2026-12-07)
 
 
