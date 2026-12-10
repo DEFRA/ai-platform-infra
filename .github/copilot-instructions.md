@@ -1,6 +1,6 @@
 # ai-platform-infra
 
-Always follow the Defra standards and the skills in the [ai-platform-agents skills folder](https://github.com/DEFRA/ai-platform-agents/tree/main/.github/skills) (`aip-defra-standards`, `aip-build-terraform`, and the AICE JavaScript skills for `checks/`). This file holds repo facts only; it adds no style, testing or review rules of its own. Where it conflicts with a Defra standard or those skills, the standard wins and the conflict is raised as a divergence to fix.
+Always follow the Defra standards and the skills in the [ai-platform-agents skills folder](https://github.com/DEFRA/ai-platform-agents/tree/main/.github/skills) (`aip-defra-standards`, `aip-build-terraform`, and the AICE JavaScript skills for `checks/`). This file holds repo facts and repo-specific procedure; it adds no style, testing or review standards of its own, and any local requirement here is subordinate to them. Where it conflicts with a Defra standard or those skills, the standard wins and the conflict is raised as a divergence to fix.
 
 Public Terraform, schemas, catalogue and `aip-checks` for the AI Platform. It holds no environment values and nothing here is applied by hand. Contract: [docs/gitops-contract.md](../docs/gitops-contract.md), [docs/modules.md](../docs/modules.md).
 
