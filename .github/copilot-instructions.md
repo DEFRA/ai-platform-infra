@@ -1,5 +1,7 @@
 # ai-platform-infra
 
+Always follow the Defra standards and the skills in the [ai-platform-agents skills folder](https://github.com/DEFRA/ai-platform-agents/tree/main/.github/skills) (`aip-defra-standards`, `aip-build-terraform`, and the AICE JavaScript skills for `checks/`). This file holds repo facts only; it adds no style, testing or review rules of its own. Where it conflicts with a Defra standard or those skills, the standard wins and the conflict is raised as a divergence to fix.
+
 Public Terraform, schemas, catalogue and `aip-checks` for the AI Platform. It holds no environment values and nothing here is applied by hand. Contract: [docs/gitops-contract.md](../docs/gitops-contract.md), [docs/modules.md](../docs/modules.md).
 
 ## Review first
@@ -18,7 +20,7 @@ Public Terraform, schemas, catalogue and `aip-checks` for the AI Platform. It ho
 - APIM policy XML: only expressions API Management allows (`policy-expressions.test.js`), escape `&lt;` `&gt;` `&quot;` where XML needs it.
 - Schemas change by expand then contract across two releases. A catalogue change needs a release and the backend's `CATALOGUE_REF` moved.
 - Update `docs/` and `examples/` with the change; keep Markdown short and Prettier-clean.
-- JavaScript in `checks/`: ES modules, named exports, JSDoc on exports, tests beside the rule they pin.
+- JavaScript in `checks/` follows the AICE style and testing skills.
 
 ## Pull requests
 
