@@ -5,7 +5,7 @@ applyTo: '**/*.tf,**/*.tftest.hcl,**/*.tfvars'
 
 # Terraform best practices and testing
 
-References: [HashiCorp style guide](https://developer.hashicorp.com/terraform/language/style), [Terraform tests](https://developer.hashicorp.com/terraform/language/tests), [terraform-best-practices.com](https://www.terraform-best-practices.com/), [Spacelift](https://spacelift.io/blog/terraform-best-practices), [10 practices that matter](https://medium.com/@pawel.piwosz/10-terraform-best-practices-that-actually-matter-55b73afb2923). When these disagree with `docs/modules.md`, the repo wins.
+References: [HashiCorp style guide](https://developer.hashicorp.com/terraform/language/style), [Terraform tests](https://developer.hashicorp.com/terraform/language/tests), [terraform-best-practices.com](https://www.terraform-best-practices.com/), [Spacelift](https://spacelift.io/blog/terraform-best-practices), [10 practices that matter](https://medium.com/@pawel.piwosz/10-terraform-best-practices-that-actually-matter-55b73afb2923). When these disagree with Defra standards, the standards win; where they disagree with `docs/modules.md`, which records this repo's module layout, raise it as a divergence to fix.
 
 ## Practices (flag a breach in review)
 
